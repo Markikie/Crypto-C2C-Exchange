@@ -2,13 +2,16 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
-    "start": "node dist/server.js"
+    "start": "node dist/server.js",
+    "seed": "tsx src/seeders/seed.ts"
   },
   "name": "test",
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
   "dependencies": {
+    "@prisma/adapter-pg": "^7.8.0",
+    "@prisma/client": "^7.8.0",
     "abbrev": "^2.0.0",
     "accepts": "^2.0.0",
     "ansi-regex": "^6.2.2",
@@ -156,8 +159,6 @@
     "safer-buffer": "^2.1.2",
     "semver": "^7.8.5",
     "send": "^1.2.1",
-    "sequelize": "^6.37.8",
-    "sequelize-pool": "^7.1.0",
     "serve-static": "^2.2.1",
     "setprototypeof": "^1.2.0",
     "shebang-command": "^2.0.0",
@@ -207,7 +208,7 @@
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^26.1.0",
-    "sequelize-cli": "^6.6.5",
+    "prisma": "^7.8.0",
     "tsx": "^4.23.0",
     "typescript": "^6.0.3"
   }

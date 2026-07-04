@@ -1,0 +1,121 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id         Int      @id @default(autoincrement())
+  full_name  String
+  email      String   @unique
+  password   String
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  wallets Wallet[]
+  orders  Order[]
+
+  @@map("users")
+}
+
+model Wallet {
+  id         Int      @id @default(autoincrement())
+  user_id    Int
+  created_at DateTime @default(now())
+
+  user         User             @relation(fields: [user_id], references: [id])
+  balances     WalletBalance[]
+  transactions Transaction[]
+
+  @@map("wallets")
+}
+
+model Currency {
+  id     Int    @id @default(autoincrement())
+  symbol String @unique
+  name   String
+  type   String // CRYPTO | FIAT
+
+  balances       WalletBalance[]
+  transactions   Transaction[]
+  buyOrders      Order[]         @relation("CryptoOrders")
+  fiatOrders     Order[]         @relation("FiatOrders")
+  trades         Trade[]
+
+  @@map("currencies")
+}
+
+model WalletBalance {
+  id             Int     @id @default(autoincrement())
+  wallet_id      Int
+  currency_id    Int
+  balance        Decimal @default(0) @db.Decimal(20, 8)
+  locked_balance Decimal @default(0) @db.Decimal(20, 8)
+
+  wallet   Wallet   @relation(fields: [wallet_id], references: [id])
+  currency Currency @relation(fields: [currency_id], references: [id])
+
+  @@map("wallet_balances")
+}
+
+model Order {
+  id                 Int      @id @default(autoincrement())
+  user_id            Int
+  side               String // BUY | SELL
+  crypto_currency_id Int
+  fiat_currency_id   Int
+  amount             Decimal  @db.Decimal(20, 8)
+  remaining_amount   Decimal  @db.Decimal(20, 8)
+  price              Decimal  @db.Decimal(20, 8)
+  status             String   @default("OPEN") // OPEN | FILLED | CANCELLED
+  created_at         DateTime @default(now())
+
+  user           User     @relation(fields: [user_id], references: [id])
+  cryptoCurrency Currency @relation("CryptoOrders", fields: [crypto_currency_id], references: [id])
+  fiatCurrency   Currency @relation("FiatOrders", fields: [fiat_currency_id], references: [id])
+
+  buyTrades  Trade[] @relation("BuyOrderTrades")
+  sellTrades Trade[] @relation("SellOrderTrades")
+
+  @@map("orders")
+}
+
+model Trade {
+  id                 Int      @id @default(autoincrement())
+  buy_order_id       Int
+  sell_order_id      Int
+  crypto_currency_id Int
+  amount             Decimal  @db.Decimal(20, 8)
+  price              Decimal  @db.Decimal(20, 8)
+  total              Decimal  @db.Decimal(20, 8)
+  created_at         DateTime @default(now())
+
+  buyOrder       Order    @relation("BuyOrderTrades", fields: [buy_order_id], references: [id])
+  sellOrder      Order    @relation("SellOrderTrades", fields: [sell_order_id], references: [id])
+  cryptoCurrency Currency @relation(fields: [crypto_currency_id], references: [id])
+
+  @@map("trades")
+}
+
+model Transaction {
+  id                Int      @id @default(autoincrement())
+  wallet_id         Int
+  currency_id       Int
+  type              String // DEPOSIT | WITHDRAW | TRANSFER_IN | TRANSFER_OUT | BUY | SELL
+  amount            Decimal  @db.Decimal(20, 8)
+  balance_before    Decimal  @db.Decimal(20, 8)
+  balance_after     Decimal  @db.Decimal(20, 8)
+  reference_type    String?
+  reference_id      Int?
+  external_address  String?
+  status            String   @default("COMPLETED")
+  created_at        DateTime @default(now())
+
+  wallet   Wallet   @relation(fields: [wallet_id], references: [id])
+  currency Currency @relation(fields: [currency_id], references: [id])
+
+  @@map("transactions")
+}
