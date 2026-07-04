@@ -50,10 +50,10 @@ npm install
 
 ### 2. ตั้งค่าไฟล์ `.env`
 
-สร้างไฟล์ `.env` ที่ root โปรเจกต์ (ดูตัวอย่างจาก `.env.example`) และแก้ค่าตามต้องการ
+สร้างไฟล์ `.env` ที่ root โปรเจกต์ (ดูตัวอย่างจาก `.env.example` ถ้ามี) ใส่ค่าตามนี้
 
 ```
-PPORT=3000
+PORT=3000
 
 DB_HOST=localhost
 DB_PORT=5432
@@ -62,7 +62,7 @@ DB_USER=postgres
 DB_PASSWORD=postgres
 DATABASE_URL="postgresql://postgres:postgres@localhost:5432/crypto_exchange?schema=public"
 
-JWT_SECRET=your-secret-key-here
+JWT_SECRET=mysecretkey123
 ```
 
 ### 3. เปิดฐานข้อมูล PostgreSQL ด้วย Docker
