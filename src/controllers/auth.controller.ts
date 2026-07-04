@@ -1,27 +1,11 @@
 import { Request, Response } from 'express';
-import bcrypt from 'bcrypt';
-import jwt from 'jsonwebtoken';
-import { prisma } from '../config/prisma';
+import { registerUser, loginUser } from '../services/auth.service';
 
 export async function register(req: Request, res: Response) {
   try {
     const { full_name, email, password } = req.body;
 
-    const hashedPassword = await bcrypt.hash(password, 10);
-
-    const user = await prisma.user.create({
-      data: {
-        full_name,
-        email,
-        password: hashedPassword,
-      },
-    });
-
-    await prisma.wallet.create({
-      data: {
-        user_id: user.id,
-      },
-    });
+    const user = await registerUser(full_name, email, password);
 
     res.status(201).json({
       id: user.id,
@@ -38,23 +22,11 @@ export async function login(req: Request, res: Response) {
   try {
     const { email, password } = req.body;
 
-    const user = await prisma.user.findUnique({ where: { email } });
-    if (!user) {
-      return res.status(401).json({ message: 'Email or password is incorrect' });
-    }
-
-    const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch) {
-      return res.status(401).json({ message: 'Email or password is incorrect' });
-    }
-
-    const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET as string, {
-      expiresIn: '1d',
-    });
+    const token = await loginUser(email, password);
 
     res.json({ token });
-  } catch (error) {
+  } catch (error: any) {
     console.log(error);
-    res.status(500).json({ message: 'Login failed' });
+    res.status(401).json({ message: error.message ?? 'Login failed' });
   }
 }
